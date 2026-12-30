@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>변방 개척록 · 30일 생존</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --accent: #4338ca;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #92400e;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+    }
+    .app { max-width: 720px; margin: 0 auto; padding: 10px; }
+    .topbar {
+      background: var(--panel);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(0,0,0,.25);
+    }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .title { font-size: 16px; font-weight: 700; }
+    .pill {
+      background: rgba(255,255,255,.12);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .stat {
+      background: rgba(255,255,255,.08);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .stat b { display: block; font-size: 14px; margin-top: 2px; }
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sleep { background: #6366f1; color: #fff; }
+    .btn-reset { background: var(--red); color: #fff; }
+    .btn-ghost { background: #e2e8f0; color: var(--ink); }
+    .btn-primary { background: var(--accent); color: #fff; }
+
+    .section {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+    .sec-hd {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .log-box { display: flex; flex-direction: column; gap: 4px; }
+    .log-item {
+      font-size: 12px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      line-height: 1.35;
+    }
+    .log-item:first-child { background: #dbeafe; font-weight: 700; }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .menu-btn {
+      text-align: left;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .menu-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .menu-btn.full { grid-column: 1 / -1; }
+
+    .choice-list { display: flex; flex-direction: column; gap: 6px; }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    .choice-btn:disabled { opacity: .55; cursor: not-allowed; }
+    .choice-main { font-size: 13px; font-weight: 700; }
+    .choice-sub { font-size: 11px; color: var(--muted); text-align: right; }
+    .badge-warn { color: var(--red); font-weight: 700; }
+
+    .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      cursor: pointer;
+    }
+    .card.gold { background: #fef9c3; border-color: #eab308; }
+    .card-title { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+    .card-meta { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .ok { color: var(--green); font-weight: 700; }
+
+    .inv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .inv-item { border: 1px solid var(--border); border-radius: 8px; padding: 7px; font-size: 11px; background: #fff; }
+    .inv-item.on { background: var(--green-bg); border-color: #86efac; }
+    .inv-item.off { opacity: .72; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th, td { border: 1px solid var(--border); padding: 6px; text-align: center; }
+    th { background: #e2e8f0; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--panel);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px;
+      z-index: 25;
+    }
+    .nav-btn {
+      background: rgba(255,255,255,.1);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.on { background: #fff; color: var(--ink); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(2,6,23,.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 720px;
+      background: #fff;
+      border-radius: 16px 16px 0 0;
+      padding: 16px;
+      max-height: 82vh;
+      overflow: auto;
+    }
+    .modal h3 { margin: 0 0 8px; font-size: 15px; }
+    .modal p { margin: 0 0 12px; font-size: 13px; white-space: pre-line; line-height: 1.45; }
+    .modal-actions { display: flex; flex-direction: column; gap: 6px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="row-between">
+      <div class="row">
+        <span class="title" id="dayBadge">1일차</span>
+        <span class="pill" id="weatherBadge">맑음</span>
+        <span class="pill" id="treatyBadge">미선언</span>
+      </div>
+      <div class="row">
+        <button class="btn btn-sleep" id="btnSleep">잠자기</button>
+        <button class="btn btn-reset" id="btnReset">초기화</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat">행동력(AP)<b id="stAp">10 / 10</b></div>
+      <div class="stat">체력(HP)<b id="stHp">10 / 10</b></div>
+      <div class="stat">식량 / 철<b id="stFoodOre">12 / 0</b></div>
+      <div class="stat">골드 / 장비<b id="stGoldInv">0G / 0종</b></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-hd"><span>연대기 로그</span><span id="statusLine" style="font-size:11px;color:var(--muted)"></span></div>
+    <div class="log-box" id="logBox"></div>
+  </div>
+
+  <div id="tab-play">
+    <div class="section">
+      <div class="sec-hd"><span>거점 메뉴</span><span style="font-size:11px;color:var(--muted)">탭해서 행동 선택</span></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+    <div class="section">
+      <div class="sec-hd"><span id="choiceTitle">행동 선택</span><span id="pageInfo" style="font-size:11px;color:var(--muted)"></span></div>
+      <div class="choice-list" id="choiceList"></div>
+    </div>
+  </div>
+
+  <div id="tab-field" style="display:none">
+    <div class="section">
+      <div class="sec-hd"><span id="farmHd">밭 · 양식장</span><span style="font-size:11px;color:var(--muted)">카드 탭으로 파종·배치·수확</span></div>
+      <div class="cards" id="farmCards"></div>
+    </div>
+    <div class="section">
+      <div class="sec-hd"><span>발견 광맥 슬롯</span><span id="veinHd" style="font-size:11px;color:var(--muted)"></span></div>
+      <div class="cards" id="veinCards"></div>
+    </div>
+    <div class="section">
+      <div class="sec-hd"><span id="cropHd">작물 창고</span></div>
+      <table>
+        <thead><tr><th>감자</th><th>밀</th><th>호박</th></tr></thead>
+        <tbody><tr><td id="cPotato">0개</td><td id="cWheat">0개</td><td id="cPumpkin">0개</td></tr></tbody>
+      </table>
+    </div>
+    <div class="section">
+      <div class="sec-hd"><span id="rosterHd">일꾼 · 용병 현황</span></div>
+      <table>
+        <thead><tr><th>광부</th><th>농부</th><th>방패병</th><th>돌격대</th></tr></thead>
+        <tbody><tr id="rosterRow"></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-inv" style="display:none">
+    <div class="section">
+      <div class="sec-hd">
+        <span id="invHd">인벤토리</span>
+        <button class="btn btn-ghost" id="btnToggleUnowned">미획득 보기</button>
+      </div>
+      <div class="inv-grid" id="invGrid"></div>
+    </div>
+  </div>
+
+  <div id="tab-end" style="display:none">
+    <div class="section">
+      <div class="sec-hd"><span>엔딩 조건 (30일차)</span></div>
+      <table>
+        <thead><tr><th>등급</th><th>엔딩</th><th>조건</th><th>상태</th><th>현황</th></tr></thead>
+        <tbody id="guideBody"></tbody>
+      </table>
+    </div>
+    <div class="section">
+      <div class="sec-hd"><span>명예의 전당</span></div>
+      <table>
+        <thead><tr><th>#</th><th>일시</th><th>엔딩</th><th>일차</th><th>골드</th></tr></thead>
+        <tbody id="hofBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn on" data-tab="play">행동</button>
+  <button class="nav-btn" data-tab="field">밭·인력</button>
+  <button class="nav-btn" data-tab="inv">장비</button>
+  <button class="nav-btn" data-tab="end">엔딩·기록</button>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalBody"></p>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SAVE_KEY = "frontier_30d_save_v1";
+  const HOF_KEY = "frontier_30d_hof_v1";
+  const MAX_PLOTS = 3, MAX_RANCH_LV = 3, MAX_VEINS = 3, MAX_WORKERS = 3, MAX_MERCS = 3;
+  const BASE_HP = 10, RELIC_HP = 2, DEF_AP = 10, MAX_CAP_AP = 15, DEF_FOOD = 12;
+  const MANUAL_SLEEP_FOOD = 1, EXHAUST_SLEEP_FOOD = 2, END_DAY = 30, TREATY_UNLOCK_DAY = 5;
+  const MERCHANT = "[상인] 방랑 상인";
+
+  const ITEMS = {
+    RELIC: ["고대 유물", 28, "최대HP+2", "탐사/정예/상인"],
+    CHARM: ["행운의 부적", 16, "탐사함정x0.75·변이+6%", "탐사/상인"],
+    ARMOR: ["철갑옷", 18, "전투피해-1·함정-1", "정예/상인"],
+    COMPASS: ["탐사자 나침반", 22, "탐사함정x0.85·함정-1", "탐사/상인"],
+    SCALE: ["황금 저울", 20, "작물판매+8G", "탐사/상인"],
+    BOBBER: ["어부의 찌", 15, "황금어획+20%·보너스+3G", "탐사/상인"],
+    THORN: ["가시 망토", 19, "전투피해-1·함정-1", "정예/상인"],
+    HORN: ["사냥꾼 뿔피리", 21, "사냥골드+5G", "정예/상인"],
+    HOSE: ["관개 호스", 18, "폭풍유실12%->4%", "탐사/상인"],
+    SEEDBOX: ["고대 씨앗함", 17, "작물수확+1", "탐사/상인"],
+    DICE: ["도박사 주사위", 24, "채굴35%철+3·변이+5%", "탐사/정예/상인"],
+    FEATHER: ["불사조 깃털", 26, "1회부활", "정예/상인"],
+    F_SCYTHE: ["달빛 낫", 14, "수확·자동수확+1", "농사 전용"],
+    F_DRIP: ["점적 수로", 16, "비료비용-2G", "농사 전용"],
+    F_COMPOST: ["비옥 퇴비통", 15, "변이확률+5%", "농사 전용"],
+    F_SUNLENS: ["태양 렌즈", 19, "작물판매+6G", "농사 전용"],
+    F_BEEHIVE: ["꽃꿀 벌통", 17, "수확시 골드+4G", "농사 전용"],
+    F_SCARECROW: ["수호 허수아비", 18, "폭풍유실-4%", "농사 전용"],
+    R_NET: ["은사 그물", 14, "낚시식량+1", "양식장 전용"],
+    R_TRAP: ["통발 장치", 16, "황금어획+12%", "양식장 전용"],
+    R_SALT: ["암염 저장고", 15, "양식장식량+2", "양식장 전용"],
+    R_FILTER: ["정수 여과기", 17, "양식장확장철-1", "양식장 전용"],
+    R_PEARL: ["청옥 진주", 21, "낚시골드+4G", "양식장 전용"],
+    R_CURR: ["해류 물레", 19, "양식장식량+2·G+2", "양식장 전용"],
+    M_PICK: ["심층 곡괭이", 15, "채굴철+1", "광산 전용"],
+    M_LANTERN: ["청염 등불", 16, "광맥발견+6%", "광산 전용"],
+    M_CART: ["궤도 수레", 18, "광맥철+1", "광산 전용"],
+    M_MAGNET: ["사철 자석", 19, "광석판매+4G", "광산 전용"],
+    M_DRILL: ["회전 천공기", 23, "광맥개척철-1", "광산 전용"],
+    M_PRISM: ["광맥 프리즘", 24, "광맥골드+3G", "광산 전용"],
+    B_BLADE: ["피빛 검날", 22, "전투공격+1", "전투 전용"],
+    B_SHIELD: ["성채 방패", 22, "전투피해-1", "전투 전용"],
+    B_CLOAK: ["그림자 망토", 20, "전투드롭+6%", "전투 전용"],
+    B_TROPHY: ["정예 훈장", 25, "전투골드+5G", "전투 전용"],
+    T_SEAL: ["영주 인장", 30, "일일급여-2G", "방랑상인 전용"],
+    T_LEDGER: ["황금 장부", 32, "모든판매+5G", "방랑상인 전용"]
+  };
+  const ITEM_CODES = Object.keys(ITEMS);
+  const MERCHANT_POOL = ["T_SEAL","T_LEDGER","RELIC","CHARM","ARMOR","COMPASS","SCALE","BOBBER","THORN","HORN","DICE","FEATHER"];
+
+  let state = null;
+  let activeMenu = "광산";
+  let choicePage = 0;
+  let invShowUnowned = false;
+
+  function freshState(banner = "▶ 깃발이 다시 꽂혔습니다 · 서른 밤의 변방 개척록이 열립니다") {
+    return {
+      day: 1, ap: DEF_AP, maxAp: DEF_AP, ore: 0, food: DEF_FOOD, gold: 0,
+      tool: 1, weapon: 1, hp: BASE_HP, weather: "맑음",
+      offer: 0, sold: 0, merchant: 0, ended: 0, maxGold: 0, kills: 0, apMilestone: 0,
+      plotCount: 1,
+      plots: [
+        { crop: "NONE", p: 0, d: 0, fert: 0 },
+        { crop: "NONE", p: 0, d: 0, fert: 0 },
+        { crop: "NONE", p: 0, d: 0, fert: 0 }
+      ],
+      ranch: 0, stew: 0, guard: 0, potion: 0, elixirBuys: 0,
+      items: [],
+      veins: [
+        { type: "NONE", lv: 0 },
+        { type: "NONE", lv: 0 },
+        { type: "NONE", lv: 0 }
+      ],
+      veinDisc: 0,
+      miners: 0, farmers: 1, shields: 0, assaults: 0,
+      farmWorkers: [0, 0, 0],
+      veinWorkers: [0, 0, 0],
+      crops: { POTATO: 0, WHEAT: 0, PUMPKIN: 0 },
+      treaty: "",
+      logs: [banner]
+    };
+  }
+
+  function loadHof() {
+    try { return JSON.parse(localStorage.getItem(HOF_KEY) || "[]"); } catch { return []; }
+  }
+  function saveHof(list) { localStorage.setItem(HOF_KEY, JSON.stringify(list)); }
+  function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+
+  function pushLog(msg) {
+    if (!msg) return;
+    state.logs.unshift(msg);
+    state.logs = state.logs.slice(0, 3);
+  }
+
+  function hasItem(code) { return state.items.includes(code); }
+  function grantItem(code) {
+    if (!code || !ITEMS[code] || hasItem(code)) return false;
+    state.items.push(code);
+    return true;
+  }
+  function consumeItem(code) {
+    const idx = state.items.indexOf(code);
+    if (idx < 0) return false;
+    state.items.splice(idx, 1);
+    return true;
+  }
+  function maxHP() { return BASE_HP + (hasItem("RELIC") ? RELIC_HP : 0); }
+  function heal(v) { state.hp = Math.min(maxHP(), state.hp + v); }
+  function canSignTreaty() { return !state.treaty && state.day >= TREATY_UNLOCK_DAY; }
+  function treatyLabel() {
+    return { PIONEER: "개척자 조약", IRONBLOOD: "철혈 조약", SAGE: "현자 조약" }[state.treaty] || "미선언";
+  }
+
+  function normalizeWorkers() {
+    let sumF = 0;
+    for (let i = 0; i < MAX_PLOTS; i++) {
+      state.farmWorkers[i] = Math.max(0, state.farmWorkers[i] | 0);
+      if (sumF + state.farmWorkers[i] > state.farmers) state.farmWorkers[i] = Math.max(0, state.farmers - sumF);
+      sumF += state.farmWorkers[i];
+    }
+    let sumM = 0;
+    for (let i = 0; i < MAX_VEINS; i++) {
+      state.veinWorkers[i] = Math.max(0, state.veinWorkers[i] | 0);
+      if (sumM + state.veinWorkers[i] > state.miners) state.veinWorkers[i] = Math.max(0, state.miners - sumM);
+      sumM += state.veinWorkers[i];
+    }
+  }
+  const freeFarmers = () => Math.max(0, state.farmers - state.farmWorkers.reduce((a,b)=>a+b,0));
+  const freeMiners = () => Math.max(0, state.miners - state.veinWorkers.reduce((a,b)=>a+b,0));
+  const paidFarmers = () => Math.max(0, state.farmers - 1);
+  const dailyFoodWage = () => state.miners + paidFarmers() + state.shields + state.assaults;
+  const dailyWageGold = () => Math.max(0,
+    state.miners * 2 + paidFarmers() + (state.shields + state.assaults) * 2
+    - (hasItem("T_SEAL") ? 2 : 0)
+    - (state.treaty === "PIONEER" ? state.miners + paidFarmers() : 0)
+  );
+
+  function ranchSpec(lv) {
+    const table = [
+      { gain: 0, ore: 4, gold: 8 },
+      { gain: 2, ore: 6, gold: 14 },
+      { gain: 4, ore: 9, gold: 22 },
+      { gain: 6, ore: 0, gold: 0 }
+    ];
+    const base = { ...table[Math.min(MAX_RANCH_LV, Math.max(0, lv))] };
+    if (hasItem("R_FILTER") && lv < MAX_RANCH_LV) base.ore = Math.max(1, base.ore - 1);
+    if (hasItem("R_SALT") && lv > 0) base.gain += 2;
+    if (hasItem("R_CURR") && lv > 0) base.gain += 2;
+    if (state.treaty === "IRONBLOOD" && base.gain > 0) base.gain = Math.floor(base.gain / 2);
+    return base;
+  }
+
+  function ranchActLabel() {
+    const lv = state.ranch;
+    if (lv >= MAX_RANCH_LV) return `양식장 최대 · Lv.3·매일 식량+${ranchSpec(3).gain}`;
+    const cur = ranchSpec(lv), nxt = ranchSpec(lv + 1);
+    const name = lv === 0 ? "양식장 건설" : `양식장 확장 Lv.${lv + 1}`;
+    return `${name} · 철${cur.ore}+G${cur.gold} -> 매일 식량+${nxt.gain}`;
+  }
+
+  function veinSpec(type, lv) {
+    let lbl = "미개척", oreGain = 0, goldGain = 0, reqOre = 7, reqGold = 14;
+    if (type === "IRON") { lbl = "철광맥"; oreGain = 2 + lv; goldGain = 0; reqOre = 7 + lv * 4; reqGold = 14 + lv * 10; }
+    else if (type === "SILVER") { lbl = "은광맥"; oreGain = 2 + lv; goldGain = 2 + lv; reqOre = 10 + lv * 4; reqGold = 24 + lv * 10; }
+    else if (type === "RELIC") { lbl = "유물광맥"; oreGain = 3 + lv; goldGain = 4 + lv * 2; reqOre = 14 + lv * 5; reqGold = 38 + lv * 14; }
+    if (hasItem("M_DRILL")) reqOre = Math.max(1, reqOre - 1);
+    if (hasItem("M_CART") && lv > 0) oreGain += 1;
+    if (hasItem("M_PRISM") && lv > 0) goldGain += 3;
+    if (state.treaty === "SAGE" && lv > 0) goldGain = Math.floor(goldGain / 2);
+    return { lbl, oreGain, goldGain, reqOre, reqGold };
+  }
+
+  function hasDiscoveredVein() { return state.veins.some(v => v.type !== "NONE"); }
+  function veinActLabel() {
+    for (let i = 0; i < MAX_VEINS; i++) {
+      const v = state.veins[i];
+      if (v.type !== "NONE" && v.lv === 0) {
+        const s = veinSpec(v.type, 0);
+        return `광맥 개척 · ${i+1}번 ${s.lbl} · 철${s.reqOre}+G${s.reqGold} -> 매일 철+${s.oreGain}`;
+      }
+    }
+    for (let i = 0; i < MAX_VEINS; i++) {
+      const v = state.veins[i];
+      if (v.type !== "NONE" && v.lv > 0 && v.lv < 3) {
+        const s = veinSpec(v.type, v.lv);
+        return `광맥 확장 Lv.${v.lv+1} · ${i+1}번 ${s.lbl} · 철${s.reqOre}+G${s.reqGold}`;
+      }
+    }
+    return "광맥 최대 · Lv.3 · 무한채굴";
+  }
+
+  function tryDiscoverVein(chance) {
+    chance += hasItem("M_LANTERN") ? 0.06 : 0;
+    if (Math.random() >= chance) return "";
+    const idx = state.veins.findIndex(v => v.type === "NONE");
+    if (idx < 0) return "";
+    const rollType = state.veinDisc === 0 ? "IRON"
+      : state.veinDisc === 1 ? (Math.random() < 0.6 ? "SILVER" : "IRON")
+      : (Math.random() < 0.45 ? "RELIC" : "SILVER");
+    state.veins[idx] = { type: rollType, lv: 0 };
+    state.veinDisc++;
+    return `${idx+1}번 ${veinSpec(rollType, 0).lbl}`;
+  }
+
+  const elixirCost = () => {
+    let c = 15 + Math.max(0, state.elixirBuys) * 15;
+    if (state.treaty === "SAGE") c = Math.floor(c / 2);
+    return c;
+  };
+  function upgradeCost(lv) {
+    let ore = 3 + lv * 2, gold = lv * 10;
+    if (state.treaty === "SAGE") { ore += 2; gold = Math.round(gold * 1.5); }
+    return { ore, gold };
+  }
+
+  const totalCrops = () => state.crops.POTATO + state.crops.WHEAT + state.crops.PUMPKIN;
+  function cropSellValue() {
+    let v = state.crops.POTATO * 8 + state.crops.WHEAT * 12 + state.crops.PUMPKIN * 18;
+    if (state.treaty === "IRONBLOOD") v = Math.round(v * 0.65);
+    return v;
+  }
+  function consumeCrops(need) {
+    if (totalCrops() < need) return false;
+    let rem = need;
+    for (const k of ["POTATO", "WHEAT", "PUMPKIN"]) {
+      const take = Math.min(rem, state.crops[k]);
+      state.crops[k] -= take; rem -= take;
+    }
+    return rem === 0;
+  }
+
+  const eliteTier = () => ({ 6:1, 12:1, 18:2, 24:2, 28:3 }[state.day] || 0);
+  const eliteTitle = t => ["일반 몬스터","약한 정예 야수","정예 야수","지배자 정예 야수"][t];
+  const battleLabel = () => {
+    const t = eliteTier();
+    return t === 1 ? "약한 정예 토벌 · 전투" : t === 2 ? "정예 야수 토벌 · 전투" : t === 3 ? "지배자 정예 토벌 · 전투" : "몬스터 사냥 · 전투";
+  };
+  const mineBase = () => 2 + state.tool + (state.weather === "폭풍" ? 2 : 0) + (hasItem("M_PICK") ? 1 : 0);
+  const trapDamage = () => Math.max(1, (state.weather === "폭풍" ? 3 : 2)
+    - (hasItem("ARMOR")?1:0) - (state.guard>0?1:0) - (hasItem("COMPASS")?1:0) - (hasItem("THORN")?1:0) - state.shields);
+  const fishFood = () => 2 + (state.weather==="비"?2:state.weather==="행운의 밤"?1:0)
+    + (hasItem("CHARM")?1:0) + (hasItem("BOBBER")?1:0) + (hasItem("R_NET")?1:0);
+  const forageFood = () => 4 + Math.floor(state.tool/2) + (state.weather==="비"||state.weather==="행운의 밤"?1:0);
+  const huntGold = t => {
+    let g = 20 + (state.weather==="행운의 밤"?4:0) + (state.stew>0?4:0) + (hasItem("HORN")?5:0);
+    return t===1 ? Math.round(g*1.5) : t===2 ? g*2 : t===3 ? Math.round(g*2.5) : g;
+  };
+  const oreSellGold = () => 12 + (hasItem("SCALE")?4:0) + (hasItem("M_MAGNET")?4:0) + (hasItem("T_LEDGER")?5:0);
+  const plotCost = c => ({ ore: c===1?2:3, gold: c===1?10:18 });
+
+  function pickUnowned(poolType) {
+    const pools = {
+      FARM: ["F_SCYTHE","F_DRIP","F_COMPOST","F_SUNLENS","F_BEEHIVE","F_SCARECROW"],
+      RANCH: ["R_NET","R_TRAP","R_SALT","R_FILTER","R_PEARL","R_CURR"],
+      MINE: ["M_PICK","M_LANTERN","M_CART","M_MAGNET","M_DRILL","M_PRISM"],
+      BATTLE: ["B_BLADE","B_SHIELD","B_CLOAK","B_TROPHY"],
+      ELITE: ["B_BLADE","B_SHIELD","B_CLOAK","B_TROPHY","THORN","HORN","ARMOR","FEATHER","RELIC"],
+      ALL: ITEM_CODES,
+      DELVE: ["RELIC","COMPASS","SCALE","BOBBER","HOSE","SEEDBOX","DICE","CHARM"]
+    };
+    const cand = (pools[poolType] || pools.DELVE).filter(c => !hasItem(c));
+    return cand.length ? cand[Math.floor(Math.random() * cand.length)] : "";
+  }
+
+  function merchantCode() { return MERCHANT_POOL[Math.abs(state.offer) % MERCHANT_POOL.length]; }
+  function merchantLabel() { return `상인 특가 · ${ITEMS[merchantCode()][0]} · 골드 ${ITEMS[merchantCode()][1]}`; }
+
+  function gainMaxAp(delta, refill = true) {
+    if (delta <= 0 || state.maxAp >= MAX_CAP_AP) return 0;
+    const nxt = Math.min(MAX_CAP_AP, state.maxAp + delta);
+    const diff = nxt - state.maxAp;
+    state.maxAp = nxt;
+    if (refill) state.ap += diff;
+    return diff;
+  }
+
+  function costAP(act) {
+    if (act === "철광석 판매" || act === "작물 창고 판매" || act.startsWith("영지 조약") || act.startsWith("조약 상태")) return 0;
+    if (act === "야생 채집 · 식량·HP+1") return 2;
+    if (act === "심층 탐사") return 4;
+    if (act.endsWith("· 전투")) return 5;
+    if (act.startsWith("광맥 개척") || act.startsWith("광맥 확장") || act.startsWith("광맥 승급")) return 1;
+    return 1;
+  }
+
+  function blockReason(act) {
+    const c = costAP(act);
+    if (c > 0 && state.ap < c) return "AP 부족";
+    if (act.startsWith("영지 조약 선언") && !canSignTreaty()) return `${TREATY_UNLOCK_DAY}일차 이후`;
+    if (act === "작물 창고 판매" && totalCrops() <= 0) return "작물 없음";
+    if (act.startsWith("활력의 비약") && state.maxAp >= MAX_CAP_AP) return "상한 도달";
+    if (act.includes("상인 특가")) {
+      if (state.sold > 0) return "재고 소진";
+      const code = merchantCode();
+      if (hasItem(code)) return "보유중";
+      if (state.gold < ITEMS[code][1]) return `골드 ${ITEMS[code][1]} 필요`;
+    }
+    if (act === "밭 구매 · 확장" && state.plotCount >= MAX_PLOTS) return "최대 밭";
+    if (act.startsWith("양식장 최대") || act.startsWith("광맥 최대")) return "최대 레벨";
+    if (act.startsWith("광부 고용") && state.miners >= MAX_WORKERS) return "최대 인원";
+    if (act.startsWith("농부 고용") && state.farmers >= MAX_WORKERS) return "최대 인원";
+    if ((act.startsWith("방패병 고용") || act.startsWith("돌격대 고용")) && state.treaty === "PIONEER") return "개척자 금지";
+    if (act.startsWith("방패병 고용") && state.shields >= MAX_MERCS) return "최대 인원";
+    if (act.startsWith("돌격대 고용") && state.assaults >= MAX_MERCS) return "최대 인원";
+    if (act.startsWith("황야 스튜") && state.stew > 0) return "오늘 적용됨";
+    if (act.startsWith("껍질 구이") && state.guard > 0) return "오늘 적용됨";
+    if (act.startsWith("휴식의 물약") && state.potion > 0) return "예약됨";
+    return "";
+  }
+
+  function menuChoices(menu) {
+    const vAct = veinActLabel(), hasV = hasDiscoveredVein();
+    const tCost = upgradeCost(state.tool), wCost = upgradeCost(state.weapon);
+    if (menu.includes("조약")) return [canSignTreaty() ? "영지 조약 선언 · 1회 선택" : `조약 상태 · ${treatyLabel()}`];
+    if (menu.includes("광산")) return hasV && !vAct.startsWith("광맥 최대") ? ["광석 채굴","심층 탐사",vAct] : ["광석 채굴","심층 탐사"];
+    if (menu.includes("생활")) return ["낚시 · 어획·골드","비료 뿌리기","밭 구매 · 확장",ranchActLabel()];
+    if (menu.includes("상점")) {
+      const arr = ["철광석 판매","작물 창고 판매",`도구 강화 · 철${tCost.ore}+골드${tCost.gold}`,`무기 강화 · 철${wCost.ore}+골드${wCost.gold}`,`활력의 비약 · 골드${elixirCost()}->최대행동+1`];
+      if (hasV) arr.push(vAct);
+      return arr;
+    }
+    if (menu.includes("병영")) return [
+      "광부 고용 · 12G·매일2G+식량1","농부 고용 · 12G·매일1G+식량1","방패병 고용 · 18G·매일2G+식량1","돌격대 고용 · 20G·매일2G+식량1",
+      "일꾼 해고 · 광부/농부-1","용병 해고 · 방패/돌격-1",
+      "황야 스튜 요리 · 작물2->공격+2·사냥G+4","껍질 구이 요리 · 작물2->피해-1·내일HP+2"
+    ];
+    if (menu.includes("방랑")) return state.merchant > 0 ? [merchantLabel(), "휴식의 물약 · 골드8->내일 식량소모0·HP+3"] : ["휴식의 물약 · 골드8->내일 식량소모0·HP+3"];
+    if (menu.includes("숲")) return ["야생 채집 · 식량·HP+1", battleLabel(), "상처 치료 · 식량2->HP+5"];
+    return [];
+  }
+
+  function openModal(title, body, actions) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").textContent = body;
+    const box = document.getElementById("modalActions");
+    box.innerHTML = "";
+    actions.forEach(a => {
+      const b = document.createElement("button");
+      b.className = `btn ${a.cls || "btn-ghost"}`;
+      b.textContent = a.label;
+      b.onclick = () => { closeModal(); a.onClick?.(); };
+      box.appendChild(b);
+    });
+    document.getElementById("modalBackdrop").classList.add("open");
+  }
+  function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+
+  function spend(act, msg, cost) {
+    state.ap = Math.max(0, state.ap - cost);
+    pushLog(`▶ ${act} · AP ${cost} 소모 · ${msg}`);
+    state.maxGold = Math.max(state.maxGold, state.gold);
+    if (state.ap <= 0) {
+      const est = EXHAUST_SLEEP_FOOD + dailyFoodWage();
+      openModal("피로 누적", `오늘의 기력이 모두 스러졌습니다.\n탈진 수면으로 식량 ${est} 소모 후 다음 날로 넘어갑니다.`, [
+        { label: "확인", cls: "btn-primary", onClick: () => { nextDay(EXHAUST_SLEEP_FOOD); render(); } }
+      ]);
+    }
+    saveState();
+  }
+
+  function execAct(act) {
+    const reason = blockReason(act);
+    if (reason) { pushLog(`암운 · ${reason}`); render(); return; }
+
+    if (act.startsWith("영지 조약 선언")) {
+      openModal("영지 조약 선언 (1회)", "5일차 이후 단 1회 선택합니다.\n1. 개척자: 인력급여 -1G / 용병금지·정예보상 절반\n2. 철혈: 피해 -1 / 양식장 절반·작물판매 0.65배\n3. 현자: 비약 절반 / 광맥골드 절반·강화증액", [
+        { label: "개척자 조약", cls: "btn-primary", onClick: () => { state.treaty="PIONEER"; state.shields=0; state.assaults=0; pushLog("▶ 개척자 조약 선언"); saveState(); render(); } },
+        { label: "철혈 조약", cls: "btn-primary", onClick: () => { state.treaty="IRONBLOOD"; pushLog("▶ 철혈 조약 선언"); saveState(); render(); } },
+        { label: "현자 조약", cls: "btn-primary", onClick: () => { state.treaty="SAGE"; pushLog("▶ 현자 조약 선언"); saveState(); render(); } },
+        { label: "취소", onClick: () => {} }
+      ]);
+      return;
+    }
+    if (act.startsWith("조약 상태")) { pushLog(`현재 조약 · ${treatyLabel()}`); saveState(); render(); return; }
+
+    const cost = costAP(act);
+    let msg = "";
+
+    if (act.includes("상인 특가")) {
+      const code = merchantCode();
+      state.gold -= ITEMS[code][1]; grantItem(code); state.sold = 1;
+      msg = `특가 계약 · ${ITEMS[code][0]}`;
+    } else if (act.startsWith("광맥 개척") || act.startsWith("광맥 확장") || act.startsWith("광맥 승급")) {
+      const idx = state.veins.findIndex(v => v.type !== "NONE" && v.lv < 3);
+      const v = state.veins[idx], s = veinSpec(v.type, v.lv);
+      if (state.ore < s.reqOre || state.gold < s.reqGold) { pushLog(`암운 · 철${s.reqOre}+골드${s.reqGold} 필요`); render(); return; }
+      state.ore -= s.reqOre; state.gold -= s.reqGold; v.lv++;
+      msg = `${idx+1}번 ${s.lbl} Lv.${v.lv}`;
+    } else if (act === "광석 채굴") {
+      const g = mineBase() + (hasItem("DICE") && Math.random() < 0.35 ? 3 : 0);
+      state.ore += g;
+      const vDisc = tryDiscoverVein(0.18);
+      const drop = Math.random() < 0.08 ? pickUnowned("MINE") : "";
+      if (grantItem(drop)) msg += ` · 유물 ${ITEMS[drop][0]}`;
+      msg = `철 +${g}${vDisc ? " · 광맥 각성 " + vDisc : ""}${msg}`;
+    } else if (act === "심층 탐사") {
+      const r = Math.random();
+      const trapFrom = 1 - 0.26 * (hasItem("CHARM")?0.75:1) * (hasItem("COMPASS")?0.85:1);
+      const drop = Math.random() < 0.2 ? pickUnowned("DELVE") : "";
+      const dropTxt = grantItem(drop) ? ` · 유물 ${ITEMS[drop][0]}` : "";
+      const vDisc = tryDiscoverVein(0.32);
+      if (r < 0.14) {
+        const gAp = gainMaxAp(1, true);
+        msg = (gAp > 0 ? `성역의 축복 · 최대AP ${state.maxAp}` : (state.gold += 10, `성역의 축복 · 골드+10`)) + dropTxt;
+      } else if (r < 0.44) {
+        const g = 15 + (hasItem("DICE")?6:0); state.ore += 3; state.gold += g;
+        msg = `황금맥 조우 · 철+3·골드+${g}${dropTxt}`;
+      } else if (r < trapFrom) {
+        state.ore += 2; state.gold += 6; msg = `철+2·골드+6${dropTxt}`;
+      } else {
+        const d = trapDamage();
+        if (state.hp - d <= 0) {
+          if (consumeItem("FEATHER")) { state.hp = 5; spend(act, "깃털 부활", cost); render(); return; }
+          state = freshState("암운 · 고대 함정 폭발로 초기화되었습니다"); saveState(); render(); return;
+        }
+        state.hp -= d; spend(act, `고대 함정 · HP -${d}`, cost); render(); return;
+      }
+      if (vDisc) msg += ` · 광맥 각성 ${vDisc}`;
+    } else if (act === "낚시 · 어획·골드") {
+      const f = fishFood(); state.food += f;
+      let bg = 0;
+      if (Math.random() < 0.45 + (hasItem("CHARM")?0.15:0) + (hasItem("BOBBER")?0.2:0) + (hasItem("R_TRAP")?0.12:0)) {
+        bg = 5 + (state.weather==="비"||state.weather==="행운의 밤"?2:0) + (hasItem("BOBBER")?3:0) + (hasItem("R_PEARL")?4:0);
+        state.gold += bg;
+      }
+      const drop = Math.random() < 0.1 ? pickUnowned("RANCH") : "";
+      const dTxt = grantItem(drop) ? ` · 유물 ${ITEMS[drop][0]}` : "";
+      msg = `어획 식량+${f}${bg?` · 골드+${bg}`:""}${dTxt}`;
+    } else if (act === "야생 채집 · 식량·HP+1") {
+      const f = forageFood(); state.food += f; heal(1); msg = `채집 식량+${f} · HP+1`;
+    } else if (act === "밭 구매 · 확장") {
+      const c = plotCost(state.plotCount);
+      if (state.ore < c.ore || state.gold < c.gold) { pushLog(`암운 · 철${c.ore}+골드${c.gold} 필요`); render(); return; }
+      state.ore -= c.ore; state.gold -= c.gold; state.plotCount++; msg = `밭 확장 · ${state.plotCount}/${MAX_PLOTS}`;
+    } else if (act === "비료 뿌리기") {
+      const fc = Math.max(2, 6 - (hasItem("F_DRIP")?2:0));
+      if (state.gold < fc) { pushLog(`암운 · 골드 ${fc} 필요`); render(); return; }
+      const p = state.plots.slice(0, state.plotCount).find(x => x.crop !== "NONE" && (x.fert & 2) === 0);
+      if (!p) { pushLog("암운 · 비료 대상 없음"); render(); return; }
+      state.gold -= fc; p.fert |= 2; msg = "비료 살포 완료";
+    } else if (act.startsWith("양식장")) {
+      const s = ranchSpec(state.ranch);
+      if (state.ore < s.ore || state.gold < s.gold) { pushLog(`암운 · 철${s.ore}+골드${s.gold} 필요`); render(); return; }
+      state.ore -= s.ore; state.gold -= s.gold; state.ranch++;
+      msg = `양식장 Lv.${state.ranch} · 매일 식량+${ranchSpec(state.ranch).gain}`;
+    } else if (act.startsWith("활력의 비약")) {
+      const ec = elixirCost();
+      if (state.gold < ec) { pushLog(`암운 · 골드 ${ec} 필요`); render(); return; }
+      state.gold -= ec; state.elixirBuys++; gainMaxAp(1, true); msg = `최대AP ${state.maxAp}`;
+    } else if (act.startsWith("도구 강화")) {
+      const c = upgradeCost(state.tool);
+      if (state.ore < c.ore || state.gold < c.gold) { pushLog(`암운 · 철${c.ore}+골드${c.gold} 필요`); render(); return; }
+      state.ore -= c.ore; state.gold -= c.gold; state.tool++; msg = `도구 Lv.${state.tool}`;
+    } else if (act.startsWith("무기 강화")) {
+      const c = upgradeCost(state.weapon);
+      if (state.ore < c.ore || state.gold < c.gold) { pushLog(`암운 · 철${c.ore}+골드${c.gold} 필요`); render(); return; }
+      state.ore -= c.ore; state.gold -= c.gold; state.weapon++; msg = `무기 Lv.${state.weapon}`;
+    } else if (act.startsWith("광부 고용")) {
+      if (state.gold < 12) { pushLog("암운 · 골드 12 필요"); render(); return; }
+      state.gold -= 12; state.miners++; msg = `광부 ${state.miners}/${MAX_WORKERS}`;
+    } else if (act.startsWith("농부 고용")) {
+      if (state.gold < 12) { pushLog("암운 · 골드 12 필요"); render(); return; }
+      state.gold -= 12; state.farmers++; msg = `농부 ${state.farmers}/${MAX_WORKERS}`;
+    } else if (act.startsWith("방패병 고용")) {
+      if (state.gold < 18) { pushLog("암운 · 골드 18 필요"); render(); return; }
+      state.gold -= 18; state.shields++; msg = `방패병 ${state.shields}/${MAX_MERCS}`;
+    } else if (act.startsWith("돌격대 고용")) {
+      if (state.gold < 20) { pushLog("암운 · 골드 20 필요"); render(); return; }
+      state.gold -= 20; state.assaults++; msg = `돌격대 ${state.assaults}/${MAX_MERCS}`;
+    } else if (act.startsWith("일꾼 해고")) {
+      if (state.miners > 0) { state.miners--; normalizeWorkers(); msg = `광부 ${state.miners}인`; }
+      else if (state.farmers > 1) { state.farmers--; normalizeWorkers(); msg = `농부 ${state.farmers}인`; }
+      else { pushLog("암운 · 해고할 추가 일꾼 없음"); render(); return; }
+    } else if (act.startsWith("용병 해고")) {
+      if (state.shields > 0) { state.shields--; msg = `방패병 ${state.shields}인`; }
+      else if (state.assaults > 0) { state.assaults--; msg = `돌격대 ${state.assaults}인`; }
+      else { pushLog("암운 · 해고할 용병 없음"); render(); return; }
+    } else if (act.startsWith("황야 스튜")) {
+      if (!consumeCrops(2)) { pushLog("암운 · 작물 2개 필요"); render(); return; }
+      state.stew = 2; msg = "오늘 공격+2 · 사냥G+4";
+    } else if (act.startsWith("껍질 구이")) {
+      if (!consumeCrops(2)) { pushLog("암운 · 작물 2개 필요"); render(); return; }
+      state.guard = 2; msg = "오늘 피해-1 · 내일HP+2";
+    } else if (act === "작물 창고 판매") {
+      const cnt = totalCrops(), g = cropSellValue() + (hasItem("SCALE")?8:0) + (hasItem("F_SUNLENS")?6:0) + (hasItem("T_LEDGER")?5:0);
+      state.crops = { POTATO: 0, WHEAT: 0, PUMPKIN: 0 }; state.gold += g; msg = `작물 ${cnt}개 · +${g}G`;
+    } else if (act === "철광석 판매") {
+      if (state.ore < 5) { pushLog("암운 · 철 5 필요"); render(); return; }
+      const g = oreSellGold(); state.ore -= 5; state.gold += g; msg = `골드 +${g}`;
+    } else if (act.startsWith("휴식의 물약")) {
+      if (state.gold < 8) { pushLog("암운 · 골드 8 필요"); render(); return; }
+      state.gold -= 8; state.potion = 1; heal(3); msg = "HP+3 · 내일 식량면제";
+    } else if (act.startsWith("상처 치료")) {
+      if (state.hp >= maxHP()) { pushLog("암운 · 생명력 충만"); render(); return; }
+      if (state.food < 2) { pushLog("암운 · 식량 2 필요"); render(); return; }
+      state.food -= 2; heal(5); msg = "HP+5";
+    } else if (act.endsWith("· 전투")) {
+      runBattle(act, cost);
+      return;
+    }
+
+    spend(act, msg, cost);
+    render();
+  }
+
+  function runBattle(act, cost) {
+    const tier = eliteTier();
+    const stats = [{hp:11,atk:2,food:2,ore:0,kill:1},{hp:18,atk:3,food:3,ore:2,kill:2},{hp:26,atk:4,food:4,ore:3,kill:3},{hp:36,atk:5,food:6,ore:5,kill:4}][tier];
+    const mercAtk = state.assaults * 2 + (hasItem("B_BLADE")?1:0);
+    const mercDef = state.shields + (hasItem("B_SHIELD")?1:0) + (state.treaty==="IRONBLOOD"?1:0);
+    const pAtkBase = 2 + state.weapon + mercAtk + (state.stew>0?2:0);
+    const name = `${eliteTitle(tier)} · 야수`;
+
+    const resolveFight = (defMode) => {
+      let mHp = stats.hp, pHp = state.hp, dmg = 0;
+      const pAtk = Math.max(1, pAtkBase - (defMode ? 1 : 0));
+      while (mHp > 0 && pHp > 0) {
+        mHp -= pAtk;
+        if (mHp <= 0) break;
+        const hit = Math.max(1, stats.atk - (hasItem("ARMOR")?1:0) - (state.guard>0?1:0) - (defMode?1:0) - (hasItem("THORN")?1:0) - mercDef);
+        pHp -= hit; dmg += hit;
+      }
+      if (pHp <= 0) {
+        if (consumeItem("FEATHER")) { heal(6); spend("깃털 부활", `${name} 생존`, cost); render(); return; }
+        state = freshState(`암운 · ${name} 패배로 초기화되었습니다`); saveState(); render(); return;
+      }
+      let g = huntGold(tier) + state.assaults * 3 + (hasItem("B_TROPHY")?5:0);
+      let oreGain = stats.ore;
+      if (tier > 0 && state.treaty === "PIONEER") { g = Math.floor(g/2); oreGain = Math.floor(oreGain/2); }
+      state.hp = pHp; state.gold += g; state.food += stats.food; state.kills += stats.kill; state.ore += oreGain;
+      const drop = tier === 3 ? pickUnowned("ALL") : (tier > 0 || Math.random() < 0.12 + state.assaults*0.05 + (hasItem("B_CLOAK")?0.06:0)) ? pickUnowned(tier>0?"ELITE":"BATTLE") : "";
+      const dTxt = grantItem(drop) ? ` · 유물 ${ITEMS[drop][0]}` : "";
+      spend(act, `${name} 처치 · 피해-${dmg} · +${g}G${oreGain?`·철+${oreGain}`:""}${dTxt}`, cost);
+      render();
+    };
+
+    openModal(name, `HP ${stats.hp} · 공격 ${stats.atk}\n내 공격 ${pAtkBase} · 피해감소 -${mercDef} · 내 HP ${state.hp}`, [
+      { label: "공격 태세", cls: "btn-primary", onClick: () => resolveFight(false) },
+      { label: "방어 태세 (피해-1·공격-1)", cls: "btn-ghost", onClick: () => resolveFight(true) },
+      { label: "도망 (AP 1)", onClick: () => { spend("도망", "시야에서 벗어남", 1); render(); } }
+    ]);
+  }
+
+  function nextDay(fCost) {
+    const rSpec = ranchSpec(state.ranch);
+    if (rSpec.gain > 0) state.food += rSpec.gain;
+    const foodWage = dailyFoodWage();
+    let used = fCost + foodWage;
+    if (state.potion > 0) { used = 0; state.potion = 0; }
+    state.food -= used;
+    if (state.food < 0) {
+      if (consumeItem("FEATHER")) { state.food = 5; pushLog("[FEATHER] 불사조 깃털이 굶주림을 막았습니다"); }
+      else { state = freshState("암운 · 굶주림으로 초기화되었습니다"); saveState(); return; }
+    }
+    const wage = dailyWageGold();
+    if (wage > 0) {
+      if (state.gold >= wage) state.gold -= wage;
+      else {
+        state.gold = 0;
+        if (state.assaults > 0) state.assaults--;
+        else if (state.shields > 0) state.shields--;
+        else if (state.miners > 0) { state.miners--; normalizeWorkers(); }
+        else if (state.farmers > 1) { state.farmers--; normalizeWorkers(); }
+      }
+    }
+    const guardHp = state.guard > 0 ? 2 : 0;
+    state.stew = 0; state.guard = 0;
+    state.day++;
+    const wr = Math.random();
+    state.weather = wr < 0.35 ? "맑음" : wr < 0.58 ? "비" : wr < 0.8 ? "폭풍" : "행운의 밤";
+    if (state.weather === "행운의 밤" && Math.random() < 0.25) gainMaxAp(1, false);
+    state.ap = state.maxAp;
+    heal(1 + guardHp);
+    state.merchant = Math.random() < 0.4 ? 1 : 0;
+    state.sold = 0;
+    if (state.merchant) state.offer = Math.floor(Math.random() * 12);
+
+    const fBonus = Math.floor(state.farmers / 2);
+    for (let i = 0; i < state.plotCount; i++) {
+      const p = state.plots[i], fa = state.farmWorkers[i];
+      if (p.crop === "NONE") continue;
+      const lossProb = Math.max(0.01, (hasItem("HOSE")?0.04:0.12) - fa*0.04 - (hasItem("F_SCARECROW")?0.04:0));
+      if (state.weather === "폭풍" && p.p < p.d && (p.fert & 2) === 0 && Math.random() < lossProb) {
+        state.plots[i] = { crop: "NONE", p: 0, d: 0, fert: 0 }; continue;
+      }
+      if (p.p < p.d) {
+        p.p = Math.min(p.d, p.p + 1 + (state.weather==="비"?1:0) + (hasItem("HOSE")&&state.weather!=="폭풍"?1:0) + (fa>=2?1:0));
+        if (p.p >= p.d && (p.fert & 1) === 0 && Math.random() < 0.12 + (hasItem("CHARM")?0.06:0) + (state.weather==="행운의 밤"?0.06:0) + ((p.fert&2)?0.1:0) + (hasItem("DICE")?0.05:0) + (hasItem("F_COMPOST")?0.05:0)) {
+          p.fert |= 1;
+        }
+      }
+      if (fa > 0 && p.crop !== "NONE" && p.p >= p.d) {
+        let qty = fa + fBonus + (hasItem("F_SCYTHE")?1:0) + (hasItem("SEEDBOX")?1:0);
+        if (p.fert & 1) qty *= 2;
+        state.crops[p.crop] += qty;
+        if (hasItem("F_BEEHIVE")) state.gold += 4;
+        const code = p.crop, days = code==="POTATO"?2:code==="WHEAT"?3:4, cost = code==="POTATO"?1:code==="WHEAT"?2:3;
+        state.plots[i] = { crop: "NONE", p: 0, d: 0, fert: 0 };
+        if (state.food >= cost) { state.food -= cost; state.plots[i] = { crop: code, p: 0, d: days, fert: 0 }; }
+      }
+    }
+
+    for (let i = 0; i < MAX_VEINS; i++) {
+      const v = state.veins[i], ma = state.veinWorkers[i];
+      if (v.type !== "NONE" && v.lv > 0 && ma > 0) {
+        const s = veinSpec(v.type, v.lv);
+        state.ore += s.oreGain * ma; state.gold += s.goldGain * ma;
+      }
+    }
+    state.maxGold = Math.max(state.maxGold, state.gold);
+    pushLog(`여명 · ${state.weather} · 식량-${used} · HP+${1+guardHp}${rSpec.gain?`·양식+${rSpec.gain}`:""}`);
+
+    if (state.ended === 0 && state.day >= END_DAY) {
+      const trueEnd = state.items.length >= 10 && hasItem("RELIC") && hasItem("CHARM") && hasItem("ARMOR")
+        && state.maxAp >= 12 && state.kills >= 12 && state.tool >= 5 && state.weapon >= 5 && state.gold >= 180;
+      const wall = hasItem("ARMOR") && (hasItem("THORN") || hasItem("HOSE")) && state.hp >= maxHP() && state.food >= 15;
+      const forge = state.tool >= 6 && state.weapon >= 6;
+      const title = trueEnd ? "진엔딩: 고대 유산의 계승자"
+        : (hasItem("RELIC") && state.maxAp>=14 && state.items.length>=9) ? "현자 엔딩: 유물·기력의 현자"
+        : wall ? "수비 엔딩: 난공불락의 성벽" : forge ? "대장장 엔딩: 불꽃의 대장장"
+        : (state.weapon>=6 || state.kills>=24) ? "무력 엔딩: 붉은 깃발의 정복자"
+        : (state.gold>=500 || state.maxGold>=600) ? "황금왕 엔딩: 황금길의 군주" : "생존 엔딩: 여명의 영주";
+      state.ended = 1;
+      const hof = loadHof();
+      hof.push({ n: hof.length + 1, time: new Date().toISOString().slice(0,16).replace("T"," "), title, day: state.day, gold: state.gold });
+      saveHof(hof);
+      pushLog(`연대기 기록 · ${title}`);
+    }
+    saveState();
+  }
+
+  function openFarmModal(i) {
+    const p = state.plots[i], fa = state.farmWorkers[i];
+    const cropName = { POTATO:"감자", WHEAT:"밀", PUMPKIN:"호박", NONE:"빈 밭" }[p.crop];
+    openModal(`${i+1}번 밭 · 농부 ${fa}인 (여유 ${freeFarmers()})`, `현재: ${cropName} ${p.crop==="NONE"?"":`${p.p}/${p.d}일`}`, [
+      { label: "감자 파종 (식량1·2일)", onClick: () => { if(p.crop!=="NONE"||state.food<1) return; state.food-=1; state.plots[i]={crop:"POTATO",p:0,d:2,fert:0}; pushLog(`▶ ${i+1}번 밭 감자 파종`); saveState(); render(); } },
+      { label: "밀 파종 (식량2·3일)", onClick: () => { if(p.crop!=="NONE"||state.food<2) return; state.food-=2; state.plots[i]={crop:"WHEAT",p:0,d:3,fert:0}; pushLog(`▶ ${i+1}번 밭 밀 파종`); saveState(); render(); } },
+      { label: "호박 파종 (식량3·4일)", onClick: () => { if(p.crop!=="NONE"||state.food<3) return; state.food-=3; state.plots[i]={crop:"PUMPKIN",p:0,d:4,fert:0}; pushLog(`▶ ${i+1}번 밭 호박 파종`); saveState(); render(); } },
+      { label: "농부 배치 +1", cls: "btn-primary", onClick: () => { if(freeFarmers()<=0) return; state.farmWorkers[i]++; saveState(); render(); } },
+      { label: "농부 회수 -1", onClick: () => { if(state.farmWorkers[i]<=0) return; state.farmWorkers[i]--; saveState(); render(); } },
+      { label: "수확하기", onClick: () => {
+        if(p.crop==="NONE"||p.p<p.d) return;
+        let qty = 1 + (hasItem("F_SCYTHE")?1:0) + (hasItem("SEEDBOX")?1:0);
+        if(p.fert&1) qty*=2;
+        state.crops[p.crop]+=qty; if(hasItem("F_BEEHIVE")) state.gold+=4;
+        state.plots[i]={crop:"NONE",p:0,d:0,fert:0}; pushLog(`▶ ${i+1}번 밭 수확 +${qty}`); saveState(); render();
+      }},
+      { label: "닫기" }
+    ]);
+  }
+
+  function openVeinModal(i) {
+    const v = state.veins[i], s = veinSpec(v.type, v.lv), ma = state.veinWorkers[i];
+    openModal(`${i+1}번 ${s.lbl} · Lv.${v.lv}`, `배치 광부 ${ma}인 · 여유 ${freeMiners()}인`, [
+      { label: "광부 배치 +1", cls: "btn-primary", onClick: () => { if(v.lv<=0||freeMiners()<=0) return; state.veinWorkers[i]++; saveState(); render(); } },
+      { label: "광부 회수 -1", onClick: () => { if(state.veinWorkers[i]<=0) return; state.veinWorkers[i]--; saveState(); render(); } },
+      { label: "닫기" }
+    ]);
+  }
+
+  function render() {
+    normalizeWorkers();
+    document.getElementById("dayBadge").textContent = `${state.day}일차`;
+    document.getElementById("weatherBadge").textContent = state.weather;
+    document.getElementById("treatyBadge").textContent = state.treaty ? `조약:${treatyLabel().slice(0,3)}` : (state.day>=TREATY_UNLOCK_DAY ? "조약:선택가능!" : "미선언");
+    document.getElementById("stAp").textContent = `${state.ap} / ${state.maxAp}`;
+    document.getElementById("stHp").textContent = `${state.hp} / ${maxHP()}`;
+    document.getElementById("stFoodOre").textContent = `${state.food} / ${state.ore}`;
+    document.getElementById("stGoldInv").textContent = `${state.gold}G / ${state.items.length}종`;
+    document.getElementById("statusLine").textContent = `식량-${dailyFoodWage()} · 급여-${dailyWageGold()}G`;
+
+    document.getElementById("logBox").innerHTML = state.logs.map(l => `<div class="log-item">${l}</div>`).join("");
+
+    const menus = ["광산","생활","상점/제작소","병영/주막","숲/던전 탐색"];
+    if (state.merchant > 0) menus.push(MERCHANT);
+    if (state.day >= TREATY_UNLOCK_DAY) menus.push(state.treaty ? "영지 조약" : "[조약] 선언 가능");
+    if (!menus.includes(activeMenu)) activeMenu = menus[0];
+
+    const menuGrid = document.getElementById("menuGrid");
+    menuGrid.innerHTML = "";
+    menus.forEach(m => {
+      const b = document.createElement("button");
+      b.className = `menu-btn ${m===activeMenu?"active":""} ${menus.length%2===1 && m===menus[menus.length-1]?"full":""}`;
+      b.textContent = m;
+      b.onclick = () => { activeMenu = m; choicePage = 0; render(); };
+      menuGrid.appendChild(b);
+    });
+
+    const allC = menuChoices(activeMenu);
+    const maxP = Math.max(0, Math.ceil(allC.length / 5) - 1);
+    choicePage = Math.min(choicePage, maxP);
+    const slice = allC.slice(choicePage * 5, choicePage * 5 + 5);
+    document.getElementById("choiceTitle").textContent = `${activeMenu} 행동`;
+    document.getElementById("pageInfo").textContent = maxP > 0 ? `${choicePage+1}/${maxP+1}` : "";
+    const cList = document.getElementById("choiceList");
+    cList.innerHTML = "";
+    slice.forEach(act => {
+      const reason = blockReason(act);
+      const c = costAP(act);
+      const b = document.createElement("button");
+      b.className = "choice-btn";
+      b.disabled = Boolean(reason);
+      b.innerHTML = `<span class="choice-main">▶ ${act}${c>0?` · AP -${c}`:""}</span><span class="choice-sub ${reason?"badge-warn":""}">${reason || "실행 가능"}</span>`;
+      b.onclick = () => execAct(act);
+      cList.appendChild(b);
+    });
+    if (maxP > 0) {
+      const nav = document.createElement("div");
+      nav.className = "row";
+      nav.innerHTML = `<button class="btn btn-ghost" ${choicePage===0?"disabled":""} id="prevP">이전 보기</button>
+                       <button class="btn btn-ghost" ${choicePage>=maxP?"disabled":""} id="nextP">다음 보기</button>`;
+      cList.appendChild(nav);
+      document.getElementById("prevP")?.addEventListener("click", () => { choicePage--; render(); });
+      document.getElementById("nextP")?.addEventListener("click", () => { choicePage++; render(); });
+    }
+
+    const rSpec = ranchSpec(state.ranch);
+    document.getElementById("farmHd").textContent = `밭 ${state.plotCount}/${MAX_PLOTS} · 여유농부 ${freeFarmers()}/${state.farmers}`;
+    const fCards = document.getElementById("farmCards");
+    fCards.innerHTML = "";
+    for (let i = 0; i < state.plotCount; i++) {
+      const p = state.plots[i], isGold = (p.fert & 1) !== 0;
+      const cropName = { POTATO:"감자", WHEAT:"밀", PUMPKIN:"호박", NONE:"빈 밭" }[p.crop];
+      const st = p.crop==="NONE" ? "대기" : (p.p>=p.d ? "수확대기" : "성장중");
+      const d = document.createElement("div");
+      d.className = `card ${isGold?"gold":""}`;
+      d.innerHTML = `<div class="card-title">${i+1}번 밭 · 농부${state.farmWorkers[i]}</div><div class="card-meta">${isGold?"[GOLD] ":""}${cropName} · ${p.crop==="NONE"?"AP 0":`${p.p}/${p.d}일`}<br><span class="${st==="수확대기"?"ok":""}">${st}</span></div>`;
+      d.onclick = () => openFarmModal(i);
+      fCards.appendChild(d);
+    }
+    const rCard = document.createElement("div");
+    rCard.className = "card";
+    rCard.innerHTML = `<div class="card-title">[RANCH] 양식장 Lv.${state.ranch}/${MAX_RANCH_LV}</div><div class="card-meta">식량 +${rSpec.gain}/일<br>${state.ranch>=MAX_RANCH_LV?"최대치":`다음: 철${rSpec.ore}+G${rSpec.gold}`}</div>`;
+    fCards.appendChild(rCard);
+
+    document.getElementById("veinHd").textContent = `여유광부 ${freeMiners()}/${state.miners}`;
+    const vCards = document.getElementById("veinCards");
+    vCards.innerHTML = "";
+    state.veins.forEach((v, i) => {
+      if (v.type === "NONE") return;
+      const s = veinSpec(v.type, v.lv), ma = state.veinWorkers[i];
+      const d = document.createElement("div");
+      d.className = "card";
+      d.innerHTML = `<div class="card-title">${i+1}번 ${s.lbl} · 광부${ma}</div><div class="card-meta">${v.lv===0?`개척 필요 · 철${s.reqOre}+G${s.reqGold}`:`철+${s.oreGain*ma}/일 · G+${s.goldGain*ma}`}</div>`;
+      d.onclick = () => openVeinModal(i);
+      vCards.appendChild(d);
+    });
+
+    document.getElementById("cPotato").textContent = `${state.crops.POTATO}개`;
+    document.getElementById("cWheat").textContent = `${state.crops.WHEAT}개`;
+    document.getElementById("cPumpkin").textContent = `${state.crops.PUMPKIN}개`;
+    const mWage = Math.max(0, state.miners*2 - (state.treaty==="PIONEER"?state.miners:0));
+    const fWage = Math.max(0, paidFarmers() - (state.treaty==="PIONEER"?paidFarmers():0));
+    document.getElementById("rosterRow").innerHTML = `
+      <td>${state.miners}인 · -${state.miners}식·-${mWage}G</td>
+      <td>${state.farmers}인 · -${paidFarmers()}식·-${fWage}G</td>
+      <td>${state.shields}인 · -${state.shields}식·-${state.shields*2}G</td>
+      <td>${state.assaults}인 · -${state.assaults}식·-${state.assaults*2}G</td>`;
+
+    document.getElementById("invHd").textContent = `인벤토리 · ${state.items.length}/${ITEM_CODES.length}종`;
+    document.getElementById("btnToggleUnowned").textContent = invShowUnowned ? "미획득 접기" : "미획득 보기";
+    const codes = invShowUnowned ? [...state.items.filter(c=>ITEMS[c]), ...ITEM_CODES.filter(c=>!hasItem(c))] : state.items.filter(c=>ITEMS[c]);
+    document.getElementById("invGrid").innerHTML = codes.map(c => {
+      const on = hasItem(c), [lbl, g, desc] = ITEMS[c];
+      return `<div class="inv-item ${on?"on":"off"}"><b>${on?"★ [ON] ":"[OFF] "}${lbl}</b><br>${desc} · ${g}G</div>`;
+    }).join("") || `<div class="card-meta">보유 장비가 없습니다.</div>`;
+
+    const wall = hasItem("ARMOR") && (hasItem("THORN") || hasItem("HOSE")) && state.hp >= maxHP() && state.food >= 15;
+    const forge = state.tool >= 6 && state.weapon >= 6;
+    const rows = [
+      ["6","여명의 영주","30일차 도달",state.day>=END_DAY,`${state.day}/${END_DAY}`],
+      ["5","황금길의 군주","골드500+/최고600+",state.gold>=500||state.maxGold>=600,`${Math.max(state.gold,state.maxGold)}/500`],
+      ["4","붉은 깃발의 정복자","무기Lv.6+ 또는 킬24+",state.weapon>=6||state.kills>=24,`킬 ${state.kills}/24`],
+      ["3","불꽃의 대장장","도구·무기 Lv.6+",forge,`Lv.${state.tool}/${state.weapon}`],
+      ["2","난공불락의 성벽","방어장비+만피+식량15",wall,`식량 ${state.food}/15`],
+      ["1","유물·기력의 현자","유물+AP14+장비9종",hasItem("RELIC")&&state.maxAp>=14&&state.items.length>=9,`AP${state.maxAp}·${state.items.length}/9`]
+    ];
+    document.getElementById("guideBody").innerHTML = rows.map(r =>
+      `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]?"ok":""}">${r[3]?"충족":"진행중"}</td><td>${r[4]}</td></tr>`
+    ).join("");
+    const hof = loadHof();
+    document.getElementById("hofBody").innerHTML = hof.length
+      ? hof.map(h => `<tr><td>${h.n}</td><td>${h.time}</td><td>${h.title}</td><td>${h.day}일</td><td>${h.gold}G</td></tr>`).join("")
+      : `<tr><td colspan="5">기록 없음</td></tr>`;
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      const t = btn.dataset.tab;
+      ["play","field","inv","end"].forEach(k => {
+        document.getElementById(`tab-${k}`).style.display = k === t ? "block" : "none";
+      });
+    };
+  });
+
+  document.getElementById("btnSleep").onclick = () => {
+    const totalFood = MANUAL_SLEEP_FOOD + dailyFoodWage();
+    openModal("잠자기 확인", `남은 AP와 무관하게 다음 날로 넘어갑니다.\n식량 ${totalFood} (기본 ${MANUAL_SLEEP_FOOD}+인력 ${dailyFoodWage()}) · 급여 ${dailyWageGold()}G 정산`, [
+      { label: "잠자기 실행", cls: "btn-sleep", onClick: () => { nextDay(MANUAL_SLEEP_FOOD); render(); } },
+      { label: "취소" }
+    ]);
+  };
+  document.getElementById("btnReset").onclick = () => {
+    openModal("영지 리셋", "1일차부터 다시 시작할까요? (명예의 전당 기록은 유지됩니다)", [
+      { label: "초기화", cls: "btn-reset", onClick: () => { state = freshState(); saveState(); render(); } },
+      { label: "취소" }
+    ]);
+  };
+  document.getElementById("btnToggleUnowned").onclick = () => { invShowUnowned = !invShowUnowned; render(); };
+  document.getElementById("modalBackdrop").onclick = e => { if (e.target.id === "modalBackdrop") closeModal(); };
+
+  try { state = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { state = null; }
+  if (!state || !state.plots) state = freshState();
+  render();
+})();
+</script>
+</body>
+</html>
